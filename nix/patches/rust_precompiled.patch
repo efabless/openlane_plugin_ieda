@@ -1,0 +1,20 @@
+diff --git a/cmake/rust.cmake b/cmake/rust.cmake
+index 299d1aaa..d254f8c4 100644
+--- a/cmake/rust.cmake
++++ b/cmake/rust.cmake
+@@ -8,7 +8,7 @@ ExternalProject_Add(
+     SOURCE_DIR ${RUST_PROJECT_DIR}
+     BINARY_DIR ${RUST_PROJECT_DIR}
+     CONFIGURE_COMMAND ""
+-    BUILD_COMMAND cargo build ${RUST_BUILD_CMD_OPTION}
++    BUILD_COMMAND cp "${${RUST_PROJECT_NAME}_STATIC_LIB_IN}" ${RUST_LIB_PATH}
+     INSTALL_COMMAND ""
+     BUILD_ALWAYS 1
+     BUILD_BYPRODUCTS ${RUST_LIB_PATH}
+@@ -18,4 +18,4 @@ add_dependencies(${proj_name} ${RUST_PROJECT_NAME})
+ 
+ endmacro()
+ 
+-include_directories(${HOME_DATABASE}/manager/parser/rust-common)
+\ No newline at end of file
++include_directories(${HOME_DATABASE}/manager/parser/rust-common)

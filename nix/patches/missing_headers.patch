@@ -1,0 +1,76 @@
+diff --git a/src/database/basic/geometry/IdbGeometry.h b/src/database/basic/geometry/IdbGeometry.h
+index ec16907c..2cee3889 100644
+--- a/src/database/basic/geometry/IdbGeometry.h
++++ b/src/database/basic/geometry/IdbGeometry.h
+@@ -37,6 +37,8 @@
+ #include <iostream>
+ #include <string>
+ #include <vector>
++#include <cstdint>
++typedef unsigned int uint;
+ 
+ namespace idb {
+ 
+diff --git a/src/feature/database/feature_db.h b/src/feature/database/feature_db.h
+index db290d12..e10d5a13 100644
+--- a/src/feature/database/feature_db.h
++++ b/src/feature/database/feature_db.h
+@@ -31,6 +31,7 @@
+ ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+ 
+ #include <cmath>
++#include <cstdint>
+ #include <iostream>
+ #include <string>
+ #include <vector>
+diff --git a/src/operation/iCTS/source/data_manager/io/report/CtsReport.hh b/src/operation/iCTS/source/data_manager/io/report/CtsReport.hh
+index 8798e50e..4486725a 100644
+--- a/src/operation/iCTS/source/data_manager/io/report/CtsReport.hh
++++ b/src/operation/iCTS/source/data_manager/io/report/CtsReport.hh
+@@ -26,6 +26,7 @@
+ #include <string>
+ #include <utility>
+ #include <vector>
++#include <memory>
+ 
+ #include "report/ReportTable.hh"
+ 
+@@ -70,4 +71,4 @@ class CtsReportTable : public ieda::ReportTable
+   static std::unique_ptr<CtsReportTable> createReportTable(const std::string& tbl_name, const CtsReportType& type);
+ };
+ 
+-}  // namespace icts
+\ No newline at end of file
++}  // namespace icts
+diff --git a/src/third_party/salt/refine/flip.cpp b/src/third_party/salt/refine/flip.cpp
+index 5dad3766..73743f3c 100644
+--- a/src/third_party/salt/refine/flip.cpp
++++ b/src/third_party/salt/refine/flip.cpp
+@@ -3,6 +3,7 @@
+ #include "salt/base/eval.h"
+ 
+ #include <algorithm>
++#include <array>
+ 
+ namespace salt {
+ 
+@@ -197,4 +198,4 @@ void Refine::flip(Tree& tree) {
+     } while (cur.wireLength < pre.wireLength);
+ }
+ 
+-}  // namespace salt
+\ No newline at end of file
++}  // namespace salt
+diff --git a/src/utility/tcl/ScriptEngine.hh b/src/utility/tcl/ScriptEngine.hh
+index 3e679de2..78e9d24d 100644
+--- a/src/utility/tcl/ScriptEngine.hh
++++ b/src/utility/tcl/ScriptEngine.hh
+@@ -24,7 +24,7 @@
+ 
+ #pragma once
+ 
+-#include <tcl8.6/tcl.h>
++#include <tcl.h>
+ 
+ #include <memory>
+ #include <mutex>

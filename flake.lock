@@ -202,16 +202,16 @@
         "volare": "volare"
       },
       "locked": {
-        "lastModified": 1720109112,
-        "narHash": "sha256-gRa+DbfuBGetNmxckvhr4AiKJWav1B/xgBDNvWAzSRw=",
+        "lastModified": 1720536723,
+        "narHash": "sha256-n5bSO59P0+LjVoxGVVm9QMWHsqlb7qzVGfs3fkPc74c=",
         "owner": "efabless",
         "repo": "openlane2",
-        "rev": "aabc9cab370853e80187c0ff71877091485055fa",
+        "rev": "1a4703ae43b29060729dff684b0521c2a451bcc2",
         "type": "github"
       },
       "original": {
         "owner": "efabless",
-        "ref": "dev",
+        "ref": "remove_click_open_design",
         "repo": "openlane2",
         "type": "github"
       }

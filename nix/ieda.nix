@@ -11,7 +11,6 @@
   boost183,
   eigen,
   yaml-cpp,
-  cairo,
   zlib,
   metis-prover,
   abseil-cpp,
@@ -45,7 +44,7 @@ gccStdenv.mkDerivation {
     ./patches/integers.patch
   ];
   
-  # The ONE file with CRLF
+  # CRLF
   prePatch = ''
     sed -i.bak 's/\r$//' src/operation/iSTA/CMakeLists.txt
     sed -i.bak 's/\r$//' src/utility/CMakeLists.txt

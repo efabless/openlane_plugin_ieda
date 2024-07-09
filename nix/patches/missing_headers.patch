@@ -1,17 +1,3 @@
-diff --git a/src/database/basic/geometry/IdbGeometry.h b/src/database/basic/geometry/IdbGeometry.h
-index ec16907c..88ded404 100644
---- a/src/database/basic/geometry/IdbGeometry.h
-+++ b/src/database/basic/geometry/IdbGeometry.h
-@@ -37,6 +37,9 @@
- #include <iostream>
- #include <string>
- #include <vector>
-+#include <climits>
-+#include <cstdint>
-+typedef unsigned int uint;
- 
- namespace idb {
- 
 diff --git a/src/operation/iCTS/api/CTSAPI.hh b/src/operation/iCTS/api/CTSAPI.hh
 index 105013cb..11718da3 100644
 --- a/src/operation/iCTS/api/CTSAPI.hh
@@ -111,19 +97,11 @@ diff --git a/src/operation/iCTS/source/solver/database/Net.hh b/src/operation/iC
 index 85c1751b..d58f5304 100644
 --- a/src/operation/iCTS/source/solver/database/Net.hh
 +++ b/src/operation/iCTS/source/solver/database/Net.hh
-@@ -20,6 +20,8 @@
+@@ -20,6 +20,7 @@
   */
  #pragma once
  class Pin;
-+#include <cstdint>
 +#include <algorithm>
  #include "CTSAPI.hh"
  #include "Pin.hh"
  
-@@ -70,4 +72,4 @@ class Net
-   Pin* _driver_pin = nullptr;
-   std::vector<Pin*> _load_pins = {};
- };
--}  // namespace icts
-\ No newline at end of file
-+}  // namespace icts

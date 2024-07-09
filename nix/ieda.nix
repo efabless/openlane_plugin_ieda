@@ -17,6 +17,7 @@
   abseil-cpp,
   lemon-graph,
   cargo,
+  onnxruntime,
   # Internal Cargo Packages,
   ieda-iir,
   ieda-sdf_parse,
@@ -38,14 +39,19 @@ gccStdenv.mkDerivation {
   src = ieda-src;
 
   patches = [
-    ./patches/lemon_absl.patch
-    ./patches/size_t.patch
-    ./patches/missing_headers.patch
     ./patches/rust_precompiled.patch
-    ./patches/bad_target.patch
-    ./patches/logging.patch
+    ./patches/cmake_misc.patch
+    ./patches/missing_headers.patch
+    ./patches/integers.patch
   ];
+  
+  # The ONE file with CRLF
+  prePatch = ''
+    sed -i.bak 's/\r$//' src/operation/iSTA/CMakeLists.txt
+    sed -i.bak 's/\r$//' src/utility/CMakeLists.txt
+  '';
 
+  # Remove test executables
   postPatch = ''
     python3 ${./supporting/patch_out_test_executables.py}
   '';
@@ -65,9 +71,12 @@ gccStdenv.mkDerivation {
   CXXFLAGS = "-D__STDC_LIMIT_MACROS -include climits -include cstdint";
 
   installPhase = ''
+    echo $PWD
+    find .
     mkdir -p $out/bin
-    cp bin/* $out/bin
-    cp scripts/design/sky130_gcd/iEDA $out/bin
+    cp ../bin/* $out/bin
+    cp ../scripts/design/sky130_gcd/iEDA $out/bin
+    patchelf --print-rpath $out/bin/*
   '';
 
   nativeBuildInputs = [
@@ -81,6 +90,7 @@ gccStdenv.mkDerivation {
   buildInputs = [
     gmp
     libunwind
+    onnxruntime
     tcl
     gflags
     glog

@@ -1,0 +1,124 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8678f6ca..87735166 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -71,6 +71,7 @@ if(BUILD_GUI)
+     add_definitions(-DBUILD_GUI)
+ endif()
+ 
++find_package(absl REQUIRED)
+ add_subdirectory(src/third_party)
+ add_subdirectory(src/utility)
+ add_subdirectory(src/apps)
+@@ -81,4 +82,4 @@ add_subdirectory(src/analysis)
+ add_subdirectory(src/operation)
+ add_subdirectory(src/platform)
+ add_subdirectory(src/solver)
+-add_subdirectory(src/feature)
+\ No newline at end of file
++add_subdirectory(src/feature)
+diff --git a/src/third_party/CMakeLists.txt b/src/third_party/CMakeLists.txt
+index 66f069ff..1692333c 100644
+--- a/src/third_party/CMakeLists.txt
++++ b/src/third_party/CMakeLists.txt
+@@ -3,11 +3,9 @@ add_subdirectory(libfort)
+ add_subdirectory(fft)
+ add_subdirectory(flute3)
+ add_subdirectory(pybind11)
+-add_subdirectory(abseil-cpp)
+ add_subdirectory(lefdef)
+ add_subdirectory(salt)
+-add_subdirectory(lemon)
+ # add_subdirectory(mt-kahypar)
+ if(BUILD_GUI)
+ add_subdirectory(tcl_qt)
+-endif()
+\ No newline at end of file
++endif()
+diff --git a/src/operation/iCTS/source/solver/tools/balance_clustering/min_cost_flow/CMakeLists.txt b/src/operation/iCTS/source/solver/tools/balance_clustering/min_cost_flow/CMakeLists.txt
+index e80b247d..6175b77e 100644
+--- a/src/operation/iCTS/source/solver/tools/balance_clustering/min_cost_flow/CMakeLists.txt
++++ b/src/operation/iCTS/source/solver/tools/balance_clustering/min_cost_flow/CMakeLists.txt
+@@ -8,7 +8,8 @@ endif()
+ 
+ add_library(icts_min_cost_flow INTERFACE)
+ 
+-target_link_libraries(icts_min_cost_flow INTERFACE lemon)
++find_package(LEMON NAMES LEMON lemon REQUIRED)
++target_link_libraries(icts_min_cost_flow INTERFACE ${LEMON_LIBRARIES})
+ 
+ target_include_directories(
+   icts_min_cost_flow
+diff --git a/src/database/manager/parser/liberty/CMakeLists.txt b/src/database/manager/parser/liberty/CMakeLists.txt
+index cf9ee880..a6382441 100644
+--- a/src/database/manager/parser/liberty/CMakeLists.txt
++++ b/src/database/manager/parser/liberty/CMakeLists.txt
+@@ -35,4 +35,3 @@ target_link_libraries(test_lib liberty)
+ target_include_directories(test_lib PUBLIC 
+     ${CMAKE_CURRENT_SOURCE_DIR})
+ 
+-install(TARGETS test_lib DESTINATION /home/taosimin/bin/iEDA_bin)
+\ No newline at end of file
+diff --git a/src/utility/CMakeLists.txt b/src/utility/CMakeLists.txt
+index 75fc8913..38123ad2 100644
+--- a/src/utility/CMakeLists.txt
++++ b/src/utility/CMakeLists.txt
+@@ -10,8 +10,6 @@ include_directories(${HOME_UTILITY}/string)
+ include_directories(${HOME_UTILITY}/tcl)
+ include_directories(${HOME_UTILITY})
+ 
+-link_directories(${CMAKE_BINARY_DIR}/lib)
+-
+ add_subdirectory(json)
+ add_subdirectory(log)
+ add_subdirectory(string)
+diff --git a/src/operation/iSTA/CMakeLists.txt b/src/operation/iSTA/CMakeLists.txt
+index c83a8b10..2998d996 100644
+--- a/src/operation/iSTA/CMakeLists.txt
++++ b/src/operation/iSTA/CMakeLists.txt
+@@ -20,13 +20,9 @@ include_directories(SYSTEM ${HOME_THIRDPARTY})
+ include_directories(${HOME_OPERATION}/iSTA)
+ include_directories(${HOME_OPERATION}/iSTA/source/module)
+ include_directories(${HOME_OPERATION}/iSTA/source/module/include)
+-include_directories(${HOME_THIRDPARTY}/onnxruntime/include)
+ 
+ include(${HOME_CMAKE}/operation/idb.cmake)
+ 
+-link_directories(${CMAKE_BINARY_DIR}/lib)
+-link_directories(${HOME_THIRDPARTY}/onnxruntime/)
+-
+ find_package(Eigen3 REQUIRED)
+ 
+ include_directories(SYSTEM ${EIGEN3_INCLUDE_DIR})
+@@ -69,4 +65,4 @@ add_executable(iSTA main.cc)
+ target_link_libraries(iSTA sdc ista-engine inference
+ sdc-cmd shell-cmd sta log str time netlist liberty
+ delay utility sta-solver verilog graph idb
+-tcl usage pthread stdc++fs IdbBuilder def_service lef_service)
+\ No newline at end of file
++tcl usage pthread stdc++fs IdbBuilder def_service lef_service)
+diff --git a/src/utility/log/CMakeLists.txt b/src/utility/log/CMakeLists.txt
+index 78838005..62babdd6 100644
+--- a/src/utility/log/CMakeLists.txt
++++ b/src/utility/log/CMakeLists.txt
+@@ -3,16 +3,9 @@ SET (CMAKE_CXX_STANDARD 20)
+ 
+ AUX_SOURCE_DIRECTORY(./ SRC)
+ 
+-SET(LINK_glog   "glog")
+-SET(LINK_gflags "gflags")
+-SET(LINK_unwind "unwind")
++FIND_PACKAGE(glog REQUIRED)
++FIND_PACKAGE(gflags REQUIRED)
+ 
+-if(BUILD_STATIC_LIB)
+-  ADD_LIBRARY(log ${SRC})
+-  SET(LINK_glog   "libglog.a")
+-  SET(LINK_gflags "libgflags.a")
+-else()
+-  ADD_LIBRARY(log SHARED ${SRC})
+-endif()
++ADD_LIBRARY(log ${SRC})
+ 
+-TARGET_LINK_LIBRARIES(log PUBLIC ${LINK_glog} ${LINK_gflags} ${LINK_unwind})
++TARGET_LINK_LIBRARIES(log PUBLIC glog::glog "unwind")

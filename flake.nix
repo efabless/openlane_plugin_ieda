@@ -1,18 +1,20 @@
 {
   inputs = {
-    nix-eda.url = github:efabless/nix-eda;
+    openlane2.url = github:efabless/openlane2/dev;
     cargo2nix = {
       url = "github:cargo2nix/cargo2nix/release-0.11.0";
-      inputs.nixpkgs.follows = "nix-eda/nixpkgs";
+      inputs.nixpkgs.follows = "openlane2/nix-eda/nixpkgs";
     };
   };
 
   outputs = {
     self,
-    nix-eda,
+    openlane2,
     cargo2nix,
     ...
-  }: {
+  }: let
+    nix-eda = openlane2.inputs.nix-eda;
+  in {
     packages =
       nix-eda.forAllSystems {
         current = self;

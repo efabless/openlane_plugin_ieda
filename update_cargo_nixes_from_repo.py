@@ -15,7 +15,7 @@ def rimraf(path: Union[str, os.PathLike]):
         pass
 
 
-repo = "/Users/donn/efabless/iEDA"
+repo = sys.argv[1]
 
 cargos = glob.glob(os.path.join(repo, "**", "Cargo.toml"), recursive=True)
 for cargo_toml in cargos:
@@ -44,17 +44,6 @@ for cargo_toml in cargos:
         ]
     )
 
-    # subprocess.check_call(
-    #     [
-    #         "sed",
-    #         "-i",
-    #         "",
-    #         "-e",
-    #         f's#workspaceSrc + /Cargo.lock#"${{workspaceSrc}}/Cargo.lock"#',
-    #         f"{tool}/Cargo.nix",
-    #     ]
-    # )
-
     subprocess.check_call(
         [
             "sed",
@@ -66,11 +55,3 @@ for cargo_toml in cargos:
         ],
         stdout=open(os.path.join(tool_path, "default.nix"), "w"),
     )
-
-    # shutil.copyfile(
-    #     os.path.join(workspace, "Cargo.lock"), os.path.join(tool, "Cargo.lock")
-    # )
-
-    # shutil.copyfile(
-    #     os.path.join(workspace, "Cargo.toml"), os.path.join(tool, "Cargo.toml")
-    # )

@@ -2,7 +2,8 @@
   lib,
   gccStdenv,
   ieda-src,
-  llvmPackages, #unwind, openmp
+  gmp,
+  libunwind,
   python3,
   tcl,
   gflags,
@@ -31,42 +32,55 @@
   gtest,
   rpl,
 }:
-
 gccStdenv.mkDerivation {
   name = "ieda";
-  
+
   src = ieda-src;
-  
+
   patches = [
     ./patches/lemon_absl.patch
     ./patches/size_t.patch
     ./patches/missing_headers.patch
     ./patches/rust_precompiled.patch
+    ./patches/bad_target.patch
+    ./patches/logging.patch
   ];
-  
+
+  postPatch = ''
+    python3 ${./supporting/patch_out_test_executables.py}
+  '';
+
   cmakeFlags = [
     "-DTCL_LIBRARY=${tcl}/lib/libtcl${gccStdenv.hostPlatform.extensions.sharedLibrary}"
     "-DTCL_HEADER=${tcl}/include/tcl.h"
     "-Wno-deprecated"
-    "-DCMAKE_CXX_FLAGS=-std=c++14"
     "-Diir_STATIC_LIB_IN=${ieda-iir}/lib/libiir.a"
+    "-DCOPY_STATIC_LIB_SCRIPT=${./supporting/copy_static_lib.py}"
     "-Dspef_parser_STATIC_LIB_IN=${ieda-spef-parser}/lib/libspef_parser.a"
     "-Dvcd_parser_STATIC_LIB_IN=${ieda-vcd-parser}/lib/libvcd_parser.a"
     "-Dverilog_parser_STATIC_LIB_IN=${ieda-verilog-parser}/lib/libverilog_parser.a"
     "-Dliberty_parser_STATIC_LIB_IN=${ieda-liberty-parser}/lib/libliberty_parser.a"
   ];
-  
+
+  CXXFLAGS = "-D__STDC_LIMIT_MACROS -include climits -include cstdint";
+
+  installPhase = ''
+    mkdir -p $out/bin
+    cp bin/* $out/bin
+    cp scripts/design/sky130_gcd/iEDA $out/bin
+  '';
+
   nativeBuildInputs = [
     cmake
-    ninja
     gtest
     bison
     flex
+    ninja
   ];
-  
+
   buildInputs = [
-    llvmPackages.openmp
-    llvmPackages.libunwind
+    gmp
+    libunwind
     tcl
     gflags
     glog
@@ -84,7 +98,7 @@ gccStdenv.mkDerivation {
     ieda-verilog-parser
     ieda-liberty-parser
   ];
-  
+
   meta = with lib; {
     description = "An open-source EDA infracstrucutre and tools from netlist to GDS for ASIC design";
     homepage = "https://gitee.com/oscc-project/iEDA";

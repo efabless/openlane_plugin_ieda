@@ -18,10 +18,10 @@ index 8678f6ca..87735166 100644
 \ No newline at end of file
 +add_subdirectory(src/feature)
 diff --git a/src/third_party/CMakeLists.txt b/src/third_party/CMakeLists.txt
-index 66f069ff..cb8ccf2a 100644
+index 66f069ff..1692333c 100644
 --- a/src/third_party/CMakeLists.txt
 +++ b/src/third_party/CMakeLists.txt
-@@ -3,11 +3,10 @@ add_subdirectory(libfort)
+@@ -3,11 +3,9 @@ add_subdirectory(libfort)
  add_subdirectory(fft)
  add_subdirectory(flute3)
  add_subdirectory(pybind11)
@@ -29,10 +29,23 @@ index 66f069ff..cb8ccf2a 100644
  add_subdirectory(lefdef)
  add_subdirectory(salt)
 -add_subdirectory(lemon)
-+find_package(LEMON NAMES LEMON lemon REQUIRED)
  # add_subdirectory(mt-kahypar)
  if(BUILD_GUI)
  add_subdirectory(tcl_qt)
 -endif()
 \ No newline at end of file
 +endif()
+diff --git a/src/operation/iCTS/source/solver/tools/balance_clustering/min_cost_flow/CMakeLists.txt b/src/operation/iCTS/source/solver/tools/balance_clustering/min_cost_flow/CMakeLists.txt
+index e80b247d..6175b77e 100644
+--- a/src/operation/iCTS/source/solver/tools/balance_clustering/min_cost_flow/CMakeLists.txt
++++ b/src/operation/iCTS/source/solver/tools/balance_clustering/min_cost_flow/CMakeLists.txt
+@@ -8,7 +8,8 @@ endif()
+ 
+ add_library(icts_min_cost_flow INTERFACE)
+ 
+-target_link_libraries(icts_min_cost_flow INTERFACE lemon)
++find_package(LEMON NAMES LEMON lemon REQUIRED)
++target_link_libraries(icts_min_cost_flow INTERFACE ${LEMON_LIBRARIES})
+ 
+ target_include_directories(
+   icts_min_cost_flow

@@ -1,0 +1,25 @@
+diff --git a/src/utility/log/CMakeLists.txt b/src/utility/log/CMakeLists.txt
+index 78838005..305f04b2 100644
+--- a/src/utility/log/CMakeLists.txt
++++ b/src/utility/log/CMakeLists.txt
+@@ -3,16 +3,9 @@ SET (CMAKE_CXX_STANDARD 20)
+ 
+ AUX_SOURCE_DIRECTORY(./ SRC)
+ 
+-SET(LINK_glog   "glog")
+-SET(LINK_gflags "gflags")
+-SET(LINK_unwind "unwind")
++FIND_PACKAGE(glog REQUIRED)
++FIND_PACKAGE(gflags REQUIRED)
+ 
+-if(BUILD_STATIC_LIB)
+-  ADD_LIBRARY(log ${SRC})
+-  SET(LINK_glog   "libglog.a")
+-  SET(LINK_gflags "libgflags.a")
+-else()
+-  ADD_LIBRARY(log SHARED ${SRC})
+-endif()
++ADD_LIBRARY(log SHARED ${SRC})
+ 
+-TARGET_LINK_LIBRARIES(log PUBLIC ${LINK_glog} ${LINK_gflags} ${LINK_unwind})
++TARGET_LINK_LIBRARIES(log PUBLIC glog::glog "unwind")

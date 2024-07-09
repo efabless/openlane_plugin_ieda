@@ -1,28 +1,29 @@
 diff --git a/src/database/basic/geometry/IdbGeometry.h b/src/database/basic/geometry/IdbGeometry.h
-index ec16907c..2cee3889 100644
+index ec16907c..88ded404 100644
 --- a/src/database/basic/geometry/IdbGeometry.h
 +++ b/src/database/basic/geometry/IdbGeometry.h
-@@ -37,6 +37,8 @@
+@@ -37,6 +37,9 @@
  #include <iostream>
  #include <string>
  #include <vector>
++#include <climits>
 +#include <cstdint>
 +typedef unsigned int uint;
  
  namespace idb {
  
-diff --git a/src/feature/database/feature_db.h b/src/feature/database/feature_db.h
-index db290d12..e10d5a13 100644
---- a/src/feature/database/feature_db.h
-+++ b/src/feature/database/feature_db.h
-@@ -31,6 +31,7 @@
- ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
- 
- #include <cmath>
-+#include <cstdint>
- #include <iostream>
- #include <string>
+diff --git a/src/operation/iCTS/api/CTSAPI.hh b/src/operation/iCTS/api/CTSAPI.hh
+index 105013cb..11718da3 100644
+--- a/src/operation/iCTS/api/CTSAPI.hh
++++ b/src/operation/iCTS/api/CTSAPI.hh
+@@ -28,6 +28,7 @@
+ #include <string_view>
+ #include <type_traits>
  #include <vector>
++#include <optional>
+ 
+ #include "../../../database/interaction/ids.hpp"
+ 
 diff --git a/src/operation/iCTS/source/data_manager/io/report/CtsReport.hh b/src/operation/iCTS/source/data_manager/io/report/CtsReport.hh
 index 8798e50e..4486725a 100644
 --- a/src/operation/iCTS/source/data_manager/io/report/CtsReport.hh
@@ -42,6 +43,19 @@ index 8798e50e..4486725a 100644
 -}  // namespace icts
 \ No newline at end of file
 +}  // namespace icts
+diff --git a/src/platform/tool_manager/tool_api/ipl_io/ipl_io.cpp b/src/platform/tool_manager/tool_api/ipl_io/ipl_io.cpp
+index bc377966..7e9f8353 100644
+--- a/src/platform/tool_manager/tool_api/ipl_io/ipl_io.cpp
++++ b/src/platform/tool_manager/tool_api/ipl_io/ipl_io.cpp
+@@ -16,6 +16,8 @@
+ // ***************************************************************************************
+ #include "ipl_io.h"
+ 
++#include <boost/geometry/geometries/point_xyz.hpp>
++
+ #include "PLAPI.hh"
+ #include "builder.h"
+ #include "flow_config.h"
 diff --git a/src/third_party/salt/refine/flip.cpp b/src/third_party/salt/refine/flip.cpp
 index 5dad3766..73743f3c 100644
 --- a/src/third_party/salt/refine/flip.cpp
@@ -74,3 +88,42 @@ index 3e679de2..78e9d24d 100644
  
  #include <memory>
  #include <mutex>
+diff --git a/src/operation/iCTS/source/data_manager/database/CtsCellLib.hh b/src/operation/iCTS/source/data_manager/database/CtsCellLib.hh
+index 43699ff5..d70b582e 100644
+--- a/src/operation/iCTS/source/data_manager/database/CtsCellLib.hh
++++ b/src/operation/iCTS/source/data_manager/database/CtsCellLib.hh
+@@ -27,6 +27,7 @@
+ #include <span>
+ #include <tuple>
+ #include <vector>
++#include <unordered_map>
+ 
+ #include "ModelFactory.hh"
+ 
+@@ -187,4 +188,4 @@ class CtsLibs
+   std::unordered_map<std::string, ModelBase*> _model_maps;
+ #endif
+ };
+-}  // namespace icts
+\ No newline at end of file
++}  // namespace icts
+diff --git a/src/operation/iCTS/source/solver/database/Net.hh b/src/operation/iCTS/source/solver/database/Net.hh
+index 85c1751b..d58f5304 100644
+--- a/src/operation/iCTS/source/solver/database/Net.hh
++++ b/src/operation/iCTS/source/solver/database/Net.hh
+@@ -20,6 +20,8 @@
+  */
+ #pragma once
+ class Pin;
++#include <cstdint>
++#include <algorithm>
+ #include "CTSAPI.hh"
+ #include "Pin.hh"
+ 
+@@ -70,4 +72,4 @@ class Net
+   Pin* _driver_pin = nullptr;
+   std::vector<Pin*> _load_pins = {};
+ };
+-}  // namespace icts
+\ No newline at end of file
++}  // namespace icts

@@ -29,7 +29,7 @@
             ieda-vcd-parser = callPackage ./nix/vcd_parser/default.nix {};
             ieda-verilog-parser = callPackage ./nix/verilog-parser/default.nix {};
             ieda-liberty-parser = callPackage ./nix/liberty-parser/default.nix {};
-            
+
             ieda = callPackage ./nix/ieda.nix {};
           };
         in

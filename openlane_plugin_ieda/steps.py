@@ -1,19 +1,32 @@
-from abc import abstractmethod
-from decimal import Decimal
+# Copyright 2024 Efabless Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import os
+import sys
 import json
 import math
-import os
+import subprocess
+from decimal import Decimal
+from abc import abstractmethod
 from typing import List, Set, Optional, Tuple
+
 from openlane.steps import Step, TclStep, MetricsUpdate, ViewsUpdate
-from openlane.flows import Flow
 from openlane.state import DesignFormat, State
 from openlane.config import Variable
 from openlane.common import (
     Path,
     TclUtils,
-    get_script_dir,
     mkdirp,
-    aggregate_metrics,
     process_list_file,
 )
 
@@ -240,7 +253,31 @@ class Floorplan(iEDAStep):
 class Route(iEDAStep):
     id = "iEDA.Route"
 
-    config_vars = iEDAStep.config_vars + []
+    config_vars = iEDAStep.config_vars + [
+        Variable(
+            "DRT_THREADS",
+            Optional[int],
+            "Specifies the number of threads to be used in OpenROAD Detailed Routing. If unset, this will be equal to your machine's thread count.",
+            deprecated_names=["ROUTING_CORES"],
+        ),
+        Variable("RT_MIN_LAYER", str, "The lowest metal layer to route on.", pdk=True),
+        Variable("RT_MAX_LAYER", str, "The highest metal layer to route on.", pdk=True),
+    ]
+
+    def prepare_env(self, env: MetricsUpdate, state: State) -> MetricsUpdate:
+        env = super().prepare_env(env, state)
+        if self.config["DRT_THREADS"] is None:
+            env["DRT_THREADS"] = os.cpu_count() or 1
+        return env
 
     def get_script_path(self) -> str:
-        return os.path.join(__dir__, "scripts", "iRT_script", "run_iRT.tcl")
+        return os.path.join(__dir__, "scripts", "iRT_script", "run_iRT_with_drc.tcl")
+
+    def run(self, state_in: State, **kwargs) -> Tuple[ViewsUpdate, MetricsUpdate]:
+        views, metrics = super().run(state_in, **kwargs)
+        def_out = views[DesignFormat.DEF]
+        assert isinstance(def_out, Path)
+        subprocess.check_call(
+            [sys.executable, os.path.join(__dir__, "scripts", "fix_def.py"), def_out]
+        )
+        return views, metrics

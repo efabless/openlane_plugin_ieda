@@ -1,3 +1,5 @@
+source $::env(_TCL_ENV_IN)
+
 #===========================================================
 ##   init flow config
 #===========================================================
@@ -37,9 +39,9 @@ def_init -path $::env(CURRENT_DEF)
 ##   run Router
 #===========================================================
 init_rt -temp_directory_path "$::env(STEP_DIR)/rt/" \
-        -bottom_routing_layer "met1" \
-        -top_routing_layer "met4" \
-        -thread_number 64
+        -bottom_routing_layer "$::env(RT_MIN_LAYER)" \
+        -top_routing_layer "$::env(RT_MAX_LAYER)" \
+        -thread_number $::env(DRT_THREADS)
 
 run_rt
 

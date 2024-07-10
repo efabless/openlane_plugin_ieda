@@ -1,3 +1,5 @@
+source $::env(_TCL_ENV_IN)
+
 #===========================================================
 ##   init flow config
 #===========================================================
@@ -37,17 +39,12 @@ set temp_folder_path $::env(STEP_DIR)/rt/
 
 init_drc_api
 
-init_rt -temp_directory_path $temp_folder_path \
-        -log_level 0 \
-        -thread_number 8 \
-        -bottom_routing_layer "" \
-        -top_routing_layer "" \
-        -ra_initial_penalty 100 \
-        -ra_penalty_drop_rate 0.8 \
-        -ra_outer_max_iter_num 10 \
-        -ra_inner_max_iter_num 10
+init_rt -temp_directory_path "$::env(STEP_DIR)/rt/" \
+        -bottom_routing_layer "$::env(RT_MIN_LAYER)" \
+        -top_routing_layer "$::env(RT_MAX_LAYER)" \
+        -thread_number $::env(DRT_THREADS)
 
-run_rt -flow "dr"
+run_rt
 
 destroy_rt
 

@@ -16,7 +16,6 @@
   gccStdenv,
   ieda-src,
   gmp,
-  libunwind,
   python3,
   tcl,
   gflags,
@@ -37,6 +36,10 @@
   ieda-vcd-parser,
   ieda-verilog-parser,
   ieda-liberty-parser,
+  # Platform-specific
+  libunwind,
+  darwin,
+  llvmPackages,
   # Build/Test
   cmake,
   ninja,
@@ -69,7 +72,7 @@ gccStdenv.mkDerivation {
   '';
 
   cmakeFlags = [
-    "-DTCL_LIBRARY=${tcl}/lib/libtcl${gccStdenv.hostPlatform.extensions.sharedLibrary}"
+    "-DTCL_LIBRARY=${tcl}/lib/libtcl${stdenv.hostPlatform.extensions.sharedLibrary}"
     "-DTCL_HEADER=${tcl}/include/tcl.h"
     "-Wno-deprecated"
     "-Diir_STATIC_LIB_IN=${ieda-iir}/lib/libiir.a"
@@ -80,7 +83,7 @@ gccStdenv.mkDerivation {
     "-Dliberty_parser_STATIC_LIB_IN=${ieda-liberty-parser}/lib/libliberty_parser.a"
   ];
 
-  CXXFLAGS = "-D__STDC_LIMIT_MACROS -include climits -include cstdint";
+  CXXFLAGS = "-D__STDC_LIMIT_MACROS -include climits -include cstdint" + lib.strings.optionalString stdenv.isDarwin " -include sys/types.h";
 
   installPhase = ''
     echo $PWD
@@ -101,7 +104,6 @@ gccStdenv.mkDerivation {
 
   buildInputs = [
     gmp
-    libunwind
     onnxruntime
     tcl
     gflags
@@ -119,10 +121,11 @@ gccStdenv.mkDerivation {
     ieda-vcd-parser
     ieda-verilog-parser
     ieda-liberty-parser
-  ];
+  ] ++ (lib.lists.optionals stdenv.isLinux [libunwind])
+  ++ (lib.lists.optionals stdenv.isDarwin [llvmPackages.openmp llvmPackages.libunwind darwin.apple_sdk.frameworks.Foundation]);
 
   meta = with lib; {
-    description = "An open-source EDA infracstrucutre and tools from netlist to GDS for ASIC design";
+    description = "An open-source EDA infrastrucutre and tools from netlist to GDS for ASIC design";
     homepage = "https://gitee.com/oscc-project/iEDA";
     license = licenses.mulan-psl2;
     platforms = platforms.linux ++ platforms.darwin;

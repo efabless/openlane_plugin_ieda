@@ -94,3 +94,160 @@ index c4bcdb2c..f2124e46 100644
  {
    std::ofstream fs("glog_dump.log", std::ios::app);
    std::string str = std::string(data, size);
+diff --git a/src/operation/iPW/source/module/ops/annotate_toggle_sp/AnnotateData.cc b/src/operation/iPW/source/module/ops/annotate_toggle_sp/AnnotateData.cc
+index 485e8815..3aa43d40 100644
+--- a/src/operation/iPW/source/module/ops/annotate_toggle_sp/AnnotateData.cc
++++ b/src/operation/iPW/source/module/ops/annotate_toggle_sp/AnnotateData.cc
+@@ -36,10 +36,10 @@ namespace ipower {
+  * @param out
+  */
+ void AnnotateTime::printAnnotateTime(std::ostream& out) {
+-  out << "(T0 " << _T0.get_ui() << ") ";
+-  out << "(T1 " << _T1.get_ui() << ") ";
+-  out << "(TX " << _TX.get_ui() << ") ";
+-  out << "(TZ " << _TZ.get_ui() << ") " << std::endl;
++  out << "(T0 " << _T0 << ") ";
++  out << "(T1 " << _T1 << ") ";
++  out << "(TX " << _TX << ") ";
++  out << "(TZ " << _TZ << ") " << std::endl;
+ }
+ 
+ /**
+@@ -48,11 +48,11 @@ void AnnotateTime::printAnnotateTime(std::ostream& out) {
+  * @param out
+  */
+ void AnnotateToggle::printAnnotateToggle(std::ostream& out) {
+-  out << "(TC " << _TC.get_ui() << ") ";
+-  out << "(TB " << _TB.get_ui() << ") ";
+-  out << "(TG " << _TG.get_ui() << ") ";
+-  out << "(IG " << _IG.get_ui() << ") ";
+-  out << "(IK " << _IK.get_ui() << ") ";
++  out << "(TC " << _TC << ") ";
++  out << "(TB " << _TB << ") ";
++  out << "(TG " << _TG << ") ";
++  out << "(IG " << _IG << ") ";
++  out << "(IK " << _IK << ") ";
+ }
+ 
+ /**
+@@ -101,7 +101,7 @@ void AnnotateInstance::calcInstancesTcSP(int64_t duration) {
+  * @param out
+  */
+ void AnnotateDB::printAnnotateDB(std::ostream& out) {
+-  out << "(DURATION " << _simulation_duration.get_ui() << ") " << std::endl;
++  out << "(DURATION " << _simulation_duration << ") " << std::endl;
+   out << "(TIMESCALE " << _timescale.get_time_scale() << ") " << std::endl;
+ 
+   _top_instance->printAnnotateInstance(out);
+diff --git a/src/operation/iPW/source/module/ops/annotate_toggle_sp/AnnotateData.hh b/src/operation/iPW/source/module/ops/annotate_toggle_sp/AnnotateData.hh
+index aeee2665..616a2370 100644
+--- a/src/operation/iPW/source/module/ops/annotate_toggle_sp/AnnotateData.hh
++++ b/src/operation/iPW/source/module/ops/annotate_toggle_sp/AnnotateData.hh
+@@ -23,8 +23,6 @@
+  */
+ #pragma once
+ 
+-#include <gmpxx.h>
+-
+ #include <fstream>
+ #include <iostream>
+ #include <map>
+@@ -59,16 +57,16 @@ class AnnotateTime {
+ 
+   void printAnnotateTime(std::ostream& out);
+   double get_SP() {
+-    double sp = (_T1.get_d() + _TZ.get_d()) /
+-                (_T1.get_d() + _T0.get_d() + _TX.get_d() + _TZ.get_d());
++    double sp = (double(_T1) + double(_TZ)) /
++                (double(_T1) + double(_T0) + double(_TX) + double(_TZ));
+     return sp;
+   }
+ 
+  private:
+-  mpz_class _T0{0};  //!< The duration of zero for the signal.
+-  mpz_class _T1{0};  //!< The duration of one for the signal.
+-  mpz_class _TX{0};  //!< The duration of X for the signal.
+-  mpz_class _TZ{0};  //!< The duration of Z for the signal.
++  int64_t _T0{0};  //!< The duration of zero for the signal.
++  int64_t _T1{0};  //!< The duration of one for the signal.
++  int64_t _TX{0};  //!< The duration of X for the signal.
++  int64_t _TZ{0};  //!< The duration of Z for the signal.
+ };
+ 
+ /**
+@@ -80,15 +78,15 @@ class AnnotateToggle {
+   void incrTC() { ++_TC; }
+ 
+   void printAnnotateToggle(std::ostream& out);
+-  int64_t get_toggle() { return _TC.get_ui(); }
++  int64_t get_toggle() { return _TC; }
+   void set_TC(int tc) { _TC = tc; }
+ 
+  private:
+-  mpz_class _TC{0};  //!< The total number of transition.
+-  mpz_class _TB{0};  //!< TBD
+-  mpz_class _TG{0};  //!< The number of glitch 0-1-0 and 1-0-1
+-  mpz_class _IG{0};  //!< The number of inertial glitch 0-x-0 and 1-x-1.
+-  mpz_class _IK{0};  //!< TBD
++  int64_t _TC{0};  //!< The total number of transition.
++  int64_t _TB{0};  //!< TBD
++  int64_t _TG{0};  //!< The number of glitch 0-1-0 and 1-0-1
++  int64_t _IG{0};  //!< The number of inertial glitch 0-x-0 and 1-x-1.
++  int64_t _IK{0};  //!< TBD
+ };
+ 
+ /**
+@@ -250,12 +248,12 @@ class AnnotateTimeScale {
+         {ScaleUnit::kSecond, "s"}, {ScaleUnit::kMS, "ms"},
+         {ScaleUnit::kUS, "us"},    {ScaleUnit::kNS, "ns"},
+         {ScaleUnit::kPS, "ps"},    {ScaleUnit::kFS, "fs"}};
+-    return (std::to_string(_scale.get_ui()) + " ")
++    return (std::to_string(_scale) + " ")
+         .std::string::append(ScaleUnitStringMap[_unit]);
+   }
+ 
+  private:
+-  mpz_class _scale;
++  int64_t _scale;
+   ScaleUnit _unit;
+ };
+ 
+@@ -273,15 +271,15 @@ class AnnotateDB {
+   void set_simulation_start_time(int64_t simulation_start_time) {
+     _simulation_start_time = simulation_start_time;
+   }
+-  auto get_simulation_sart_time() { return _simulation_start_time.get_ui(); }
++  auto get_simulation_sart_time() { return _simulation_start_time; }
+ 
+   void set_simulation_duration(int64_t simulation_duration) {
+     _simulation_duration = simulation_duration;
+   }
+-  auto get_simulation_duration() { return _simulation_duration.get_ui(); }
++  auto get_simulation_duration() { return _simulation_duration; }
+ 
+   auto getSimulationEndTime() {
+-    return _simulation_start_time.get_ui() + _simulation_duration.get_ui();
++    return _simulation_start_time + _simulation_duration;
+   }
+ 
+   void set_timescale(int64_t scale, int8_t unit) {
+@@ -291,7 +289,7 @@ class AnnotateDB {
+ 
+   void calcInstancesTcSP() {
+     if (_top_instance) {
+-      _top_instance->calcInstancesTcSP(_simulation_duration.get_ui());
++      _top_instance->calcInstancesTcSP(_simulation_duration);
+     }
+   }
+ 
+@@ -312,8 +310,8 @@ class AnnotateDB {
+   std::string _tool_version;
+   std::string _divider;
+ 
+-  mpz_class _simulation_start_time{0};
+-  mpz_class _simulation_duration{0};
++  int64_t _simulation_start_time{0};
++  int64_t _simulation_duration{0};
+   AnnotateTimeScale _timescale;
+ 
+   std::unique_ptr<AnnotateInstance> _top_instance;

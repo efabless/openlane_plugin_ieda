@@ -1,5 +1,11 @@
-[!WARNING]
-Unmaintained prototype, provided as-is. This repository was originally developed at Efabless in 2024 and is now published by ChipFoundry (Umbralogic Technologies LLC dba ChipFoundry) for reference. It is archived and receives no further development, support or bug fixes. It does not produce DRC-clean layouts, and the Nix build may need updates to evaluate against current OpenLane/LibreLane and iEDA releases. Feel free to fork it under the terms of the license below.
+> [!WARNING]
+> **Unmaintained prototype, provided as-is.** This repository was originally
+> developed at Efabless in 2024 and is now published by ChipFoundry
+> (Umbralogic Technologies LLC dba ChipFoundry) for reference. It is archived
+> and receives no further development, support or bug fixes. It does not
+> produce DRC-clean layouts, and the Nix build may need updates to evaluate
+> against current OpenLane/LibreLane and iEDA releases. Feel free to fork it
+> under the terms of the license below.
 
 # openlane_plugin_ieda (WIP)
 
